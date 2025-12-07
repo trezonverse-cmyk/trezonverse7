@@ -1139,7 +1139,7 @@
                     </div>
                     <div class="member-social">
                         <a href="https://drive.google.com/drive/folders/1G07KUmjCAhdAakCAS0B9-iFrrcRnR3MG" class="social-link portfolio"><i class="fas fa-user"></i></a>
-                          <a href=https://www.linkedin.com/in/mayank-sharma-88b613349?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_appclass="social-link linkedin"><i class="fab fa-linkedin-in"></i></a>
+                       
                     </div>
                 </div>
             </div>
@@ -1230,244 +1230,274 @@
     </footer>
 
     <script>
-        // Mobile Menu Toggle
-        const menuBtn = document.getElementById('menuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
+    // Mobile Menu Toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    
+    menuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('active');
         
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('active');
-            
-            // Animate hamburger icon
+        // Animate hamburger icon
+        const spans = menuBtn.querySelectorAll('span');
+        if (mobileMenu.classList.contains('active')) {
+            spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+            spans[1].style.opacity = '0';
+            spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+        } else {
+            spans[0].style.transform = 'none';
+            spans[1].style.opacity = '1';
+            spans[2].style.transform = 'none';
+        }
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!menuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+            mobileMenu.classList.remove('active');
             const spans = menuBtn.querySelectorAll('span');
-            if (mobileMenu.classList.contains('active')) {
-                spans[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
-                spans[1].style.opacity = '0';
-                spans[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
-            } else {
-                spans[0].style.transform = 'none';
-                spans[1].style.opacity = '1';
-                spans[2].style.transform = 'none';
-            }
-        });
+            spans[0].style.transform = 'none';
+            spans[1].style.opacity = '1';
+            spans[2].style.transform = 'none';
+        }
+    });
 
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!menuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
-                mobileMenu.classList.remove('active');
-                const spans = menuBtn.querySelectorAll('span');
-                spans[0].style.transform = 'none';
-                spans[1].style.opacity = '1';
-                spans[2].style.transform = 'none';
-            }
+    // Close menu when clicking a link
+    mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            const spans = menuBtn.querySelectorAll('span');
+            spans[0].style.transform = 'none';
+            spans[1].style.opacity = '1';
+            spans[2].style.transform = 'none';
         });
+    });
 
-        // Close menu when clicking a link
-        mobileMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.remove('active');
-                const spans = menuBtn.querySelectorAll('span');
-                spans[0].style.transform = 'none';
-                spans[1].style.opacity = '1';
-                spans[2].style.transform = 'none';
+    // Initialize all horizontal scroll sections
+    const scrollSections = [
+        { scroll: 'services-scroll', indicator: 'services-indicator' },
+        { scroll: 'founders-scroll', indicator: 'founders-indicator' },
+        { scroll: 'web-dev-scroll', indicator: 'web-dev-indicator' },
+        { scroll: 'data-scroll', indicator: 'data-indicator' },
+        { scroll: 'video-scroll', indicator: 'video-indicator' },
+        { scroll: 'design-scroll', indicator: 'design-indicator' }
+    ];
+
+    // Function to initialize horizontal scrolling for a section
+    function initHorizontalScroll(scrollId, indicatorId) {
+        const scrollContainer = document.getElementById(scrollId);
+        const indicator = document.getElementById(indicatorId);
+        
+        if (!scrollContainer) return;
+
+        // Calculate and create dots based on number of cards
+        const cards = scrollContainer.querySelectorAll('.service-card, .founder-card, .team-card');
+        if (indicator && cards.length > 0) {
+            indicator.innerHTML = '';
+            cards.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.className = `scroll-dot ${index === 0 ? 'active' : ''}`;
+                dot.addEventListener('click', () => {
+                    scrollToCard(scrollContainer, index);
+                });
+                indicator.appendChild(dot);
             });
-        });
-
-        // Initialize all horizontal scroll sections
-        const scrollSections = [
-            { scroll: 'services-scroll', indicator: 'services-indicator' },
-            { scroll: 'founders-scroll', indicator: 'founders-indicator' },
-            { scroll: 'web-dev-scroll', indicator: 'web-dev-indicator' },
-            { scroll: 'data-scroll', indicator: 'data-indicator' },
-            { scroll: 'video-scroll', indicator: 'video-indicator' },
-            { scroll: 'design-scroll', indicator: 'design-indicator' }
-        ];
-
-        // Function to initialize horizontal scrolling for a section
-        function initHorizontalScroll(scrollId, indicatorId) {
-            const scrollContainer = document.getElementById(scrollId);
-            const indicator = document.getElementById(indicatorId);
-            
-            if (!scrollContainer) return;
-
-            // Calculate and create dots based on number of cards
-            const cards = scrollContainer.querySelectorAll('.service-card, .founder-card, .team-card');
-            if (indicator && cards.length > 0) {
-                indicator.innerHTML = '';
-                cards.forEach((_, index) => {
-                    const dot = document.createElement('div');
-                    dot.className = `scroll-dot ${index === 0 ? 'active' : ''}`;
-                    dot.addEventListener('click', () => {
-                        scrollToCard(scrollContainer, index);
-                    });
-                    indicator.appendChild(dot);
-                });
-            }
-
-            const dots = indicator ? indicator.querySelectorAll('.scroll-dot') : [];
-
-            // Update dots on scroll
-            const updateDots = () => {
-                if (dots.length > 0 && scrollContainer.scrollWidth > scrollContainer.clientWidth) {
-                    const cardWidth = cards[0].offsetWidth + 24;
-                    const scrollPosition = scrollContainer.scrollLeft;
-                    const activeIndex = Math.min(Math.round(scrollPosition / cardWidth), dots.length - 1);
-                    
-                    dots.forEach((dot, index) => {
-                        dot.classList.toggle('active', index === activeIndex);
-                    });
-                }
-            };
-
-            // Smooth scroll to specific card with enhanced smoothness
-            function scrollToCard(container, index) {
-                const cardWidth = cards[0].offsetWidth + 24;
-                const targetPosition = index * cardWidth;
-                
-                container.scrollTo({
-                    left: targetPosition,
-                    behavior: 'smooth',
-                    duration: 500 // Added for better control
-                });
-            }
-
-            scrollContainer.addEventListener('scroll', updateDots);
-
-            // Enhanced smooth drag scrolling
-            let isDown = false;
-            let startX;
-            let scrollLeft;
-            let velocity = 0;
-            let lastX;
-            let lastTime;
-            let rafId;
-
-            const startDragging = (e) => {
-                isDown = true;
-                scrollContainer.style.cursor = 'grabbing';
-                startX = e.pageX || e.touches[0].pageX;
-                scrollLeft = scrollContainer.scrollLeft;
-                velocity = 0;
-                lastX = startX;
-                lastTime = Date.now();
-                
-                // Cancel any ongoing animation
-                cancelAnimationFrame(rafId);
-            };
-
-            const stopDragging = () => {
-                if (!isDown) return;
-                isDown = false;
-                scrollContainer.style.cursor = 'grab';
-                
-                // Momentum scrolling
-                if (Math.abs(velocity) > 0.5) {
-                    const momentumScroll = () => {
-                        scrollContainer.scrollLeft += velocity;
-                        velocity *= 0.95; // Deceleration
-                        
-                        if (Math.abs(velocity) > 0.5) {
-                            rafId = requestAnimationFrame(momentumScroll);
-                            updateDots();
-                        }
-                    };
-                    rafId = requestAnimationFrame(momentumScroll);
-                }
-            };
-
-            const move = (e) => {
-                if (!isDown) return;
-                e.preventDefault();
-                
-                const currentTime = Date.now();
-                const currentX = e.pageX || e.touches[0].pageX;
-                const deltaTime = currentTime - lastTime;
-                
-                if (deltaTime > 0) {
-                    velocity = (lastX - currentX) / deltaTime * 16;
-                }
-                
-                const walk = (currentX - startX) * 1.5;
-                scrollContainer.scrollLeft = scrollLeft - walk;
-                updateDots();
-                
-                lastX = currentX;
-                lastTime = currentTime;
-            };
-
-            // Mouse events
-            scrollContainer.addEventListener('mousedown', startDragging);
-            scrollContainer.addEventListener('mouseleave', stopDragging);
-            scrollContainer.addEventListener('mouseup', stopDragging);
-            scrollContainer.addEventListener('mousemove', move);
-
-            // Touch events with passive listener for better performance
-            scrollContainer.addEventListener('touchstart', startDragging, { passive: true });
-            scrollContainer.addEventListener('touchend', stopDragging);
-            scrollContainer.addEventListener('touchmove', move, { passive: false });
         }
 
-        // Initialize all scroll sections
+        const dots = indicator ? indicator.querySelectorAll('.scroll-dot') : [];
+
+        // Update dots on scroll
+        const updateDots = () => {
+            if (dots.length > 0 && scrollContainer.scrollWidth > scrollContainer.clientWidth) {
+                const cardWidth = cards[0].offsetWidth + 24;
+                const scrollPosition = scrollContainer.scrollLeft;
+                const activeIndex = Math.min(Math.round(scrollPosition / cardWidth), dots.length - 1);
+                
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === activeIndex);
+                });
+            }
+        };
+
+        // Smooth scroll to specific card
+        function scrollToCard(container, index) {
+            const cardWidth = cards[0].offsetWidth + 24;
+            const targetPosition = index * cardWidth;
+            
+            // Use smooth scroll behavior
+            container.scrollTo({
+                left: targetPosition,
+                behavior: 'smooth'
+            });
+        }
+
+        scrollContainer.addEventListener('scroll', updateDots);
+
+        // Enable smooth horizontal scrolling with mouse/touch
+        let isDragging = false;
+        let startX;
+        let scrollLeft;
+        let animationFrameId;
+
+        const handleMouseDown = (e) => {
+            isDragging = true;
+            scrollContainer.style.cursor = 'grabbing';
+            scrollContainer.style.scrollBehavior = 'auto'; // Disable smooth scroll while dragging
+            startX = e.pageX || e.touches[0].pageX;
+            scrollLeft = scrollContainer.scrollLeft;
+        };
+
+        const handleMouseUp = () => {
+            isDragging = false;
+            scrollContainer.style.cursor = 'grab';
+            scrollContainer.style.scrollBehavior = 'smooth'; // Re-enable smooth scroll
+        };
+
+        const handleMouseMove = (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            
+            const x = e.pageX || e.touches[0].pageX;
+            const walk = (x - startX) * 1.5; // Adjust scroll speed
+            
+            // Cancel any existing animation frame
+            cancelAnimationFrame(animationFrameId);
+            
+            // Use requestAnimationFrame for smooth dragging
+            animationFrameId = requestAnimationFrame(() => {
+                scrollContainer.scrollLeft = scrollLeft - walk;
+            });
+        };
+
+        // Mouse events
+        scrollContainer.addEventListener('mousedown', handleMouseDown);
+        scrollContainer.addEventListener('mouseleave', handleMouseUp);
+        scrollContainer.addEventListener('mouseup', handleMouseUp);
+        scrollContainer.addEventListener('mousemove', handleMouseMove);
+
+        // Touch events
+        scrollContainer.addEventListener('touchstart', handleMouseDown);
+        scrollContainer.addEventListener('touchend', handleMouseUp);
+        scrollContainer.addEventListener('touchmove', handleMouseMove, { passive: false });
+
+        // Initialize cursor style
+        scrollContainer.style.cursor = 'grab';
+    }
+
+    // Initialize all scroll sections
+    document.addEventListener('DOMContentLoaded', () => {
         scrollSections.forEach(section => {
             initHorizontalScroll(section.scroll, section.indicator);
         });
 
-        // Intersection Observer for animations
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-in');
-                }
-            });
-        }, {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        });
-
-        // Observe all sections for animation
-        document.querySelectorAll('section').forEach(section => {
-            observer.observe(section);
-        });
-
-        // Smooth scroll for anchor links
+        // Enable smooth vertical scrolling for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                if (targetId === '#') return;
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
                 
-                const targetElement = document.querySelector(targetId);
+                // Skip if it's just "#"
+                if (href === '#') return;
+                
+                const targetElement = document.querySelector(href);
                 if (targetElement) {
+                    e.preventDefault();
+                    
+                    // Calculate offset based on screen size
                     const offset = window.innerWidth >= 769 ? 70 : 60;
+                    
+                    // Get target position
+                    const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - offset;
+                    
+                    // Smooth scroll to target
                     window.scrollTo({
-                        top: targetElement.offsetTop - offset,
+                        top: targetPosition,
                         behavior: 'smooth'
                     });
                 }
             });
         });
+    });
 
-        // Initialize on load
-        window.addEventListener('load', () => {
-            // Set cursor for all scroll containers
-            document.querySelectorAll('.horizontal-scroll').forEach(container => {
-                container.style.cursor = 'grab';
-            });
-            
-            // Reinitialize scroll sections after images load
-            setTimeout(() => {
-                scrollSections.forEach(section => {
-                    initHorizontalScroll(section.scroll, section.indicator);
+    // Reinitialize on resize
+    window.addEventListener('resize', () => {
+        scrollSections.forEach(section => {
+            initHorizontalScroll(section.scroll, section.indicator);
+        });
+    });
+
+    // Ensure smooth scroll is enabled for the whole page
+    document.documentElement.style.scrollBehavior = 'smooth';
+    
+    // Fallback for older browsers
+    if (!('scrollBehavior' in document.documentElement.style)) {
+        const smoothScrollPolyfill = () => {
+            const easeInOutQuad = (t, b, c, d) => {
+                t /= d / 2;
+                if (t < 1) return c / 2 * t * t + b;
+                t--;
+                return -c / 2 * (t * (t - 2) - 1) + b;
+            };
+
+            const smoothScroll = (element, target, duration) => {
+                const start = element.scrollLeft || window.pageYOffset;
+                const change = target - start;
+                const startTime = performance.now();
+
+                const animateScroll = (currentTime) => {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const ease = easeInOutQuad(progress, 0, 1, 1);
+                    
+                    if (element === window) {
+                        window.scrollTo(0, start + change * ease);
+                    } else {
+                        element.scrollLeft = start + change * ease;
+                    }
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateScroll);
+                    }
+                };
+
+                requestAnimationFrame(animateScroll);
+            };
+
+            // Apply polyfill to anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href === '#') return;
+                    
+                    const targetElement = document.querySelector(href);
+                    if (targetElement) {
+                        e.preventDefault();
+                        const offset = window.innerWidth >= 769 ? 70 : 60;
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - offset;
+                        
+                        smoothScroll(window, targetPosition, 800);
+                    }
                 });
-            }, 500);
-        });
-
-        // Responsive adjustments
-        window.addEventListener('resize', () => {
-            // Reinitialize scroll sections on resize
-            scrollSections.forEach(section => {
-                initHorizontalScroll(section.scroll, section.indicator);
             });
-        });
-    </script>
+
+            // Apply polyfill to horizontal scroll dots
+            document.querySelectorAll('.scroll-dot').forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const container = this.closest('.scroll-container').querySelector('.horizontal-scroll');
+                    const index = Array.from(this.parentElement.children).indexOf(this);
+                    const cards = container.querySelectorAll('.service-card, .founder-card, .team-card');
+                    
+                    if (cards.length > 0) {
+                        const cardWidth = cards[0].offsetWidth + 24;
+                        const targetPosition = index * cardWidth;
+                        
+                        smoothScroll(container, targetPosition, 600);
+                    }
+                });
+            });
+        };
+
+        // Load polyfill if needed
+        smoothScrollPolyfill();
+    }
+</script>
 </body>
 </html>
